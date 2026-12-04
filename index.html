@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScamSense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, protective, plain-spoken — a tool a grandparent or a teenager can use in 10 seconds
+   IDEA: an X-ray of a message: suspicious words get marked up like evidence
+   PICTURE: the pasted message itself, highlighted, beside a big live risk score
+   COLOUR and TYPE: white ground, ink, signal red / amber / green; Figtree 800 + Figtree
+   LAYOUT: tool first under a modest title; tabs for Check, Train, How it works */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#10131a,#eef0f4);--mute:light-dark(#5b6170,#9aa1b2);--line:light-dark(#e3e5ea,#252a35);--card:light-dark(#f6f7f9,#161a22);--red:#e6261f;--amb:#ffb400;--grn:#00a05a;--blue:#0a5cff;--redbg:light-dark(#fde3e2,#4a1614);--ambbg:light-dark(#fff1cc,#43340a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:600}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+mark{color:inherit;border-radius:4px;padding:0 2px;cursor:help}mark.hi{background:var(--redbg);box-shadow:inset 0 -2px 0 var(--red)}mark.md{background:var(--ambbg);box-shadow:inset 0 -2px 0 var(--amb)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em}
+.brand p{margin:2px 0 0;color:var(--mute)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{border-color:transparent;background:none}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header class="band" style="padding-block:20px">
+  <div class="wrap top">
+    <div class="brand">
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 42 10v13c0 11-8 19-18 22C14 42 6 34 6 23V10z" fill="var(--ink)"/><path d="M24 9 36 14v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z" fill="var(--bg)"/><circle cx="22" cy="22" r="6.5" fill="none" stroke="var(--red)" stroke-width="3"/><path d="m27 27 6 6" stroke="var(--red)" stroke-width="3.5" stroke-linecap="round"/></svg>
+      <div><h1>ScamSense</h1><p>Paste a suspicious message. See the red flags before you click.</p></div>
+    </div>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" id="t-check" data-v="check">Check a message</button>
+      <button role="tab" id="t-train" data-v="train">Train your eye</button>
+      <button role="tab" id="t-about" data-v="about">How it works</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr)}}
+.lab{font-weight:600;display:block;margin-bottom:8px}
+textarea{width:100%;min-height:130px;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;resize:vertical}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;align-items:center}.samples span{color:var(--mute);font-size:14px}
+.samples button{min-height:38px;padding:4px 12px;font-size:14px}
+.xray{background:var(--card);border-radius:16px;padding:20px;font-size:18px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px}
+.xray .empty{color:var(--mute);font-size:16px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.score{border:1.5px solid var(--line);border-radius:16px;padding:22px}
+.big{display:flex;align-items:baseline;gap:10px}.big b{font-size:clamp(52px,8vw,76px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.big span{color:var(--mute)}
+.verdict{font-size:24px;font-weight:800;margin:6px 0 12px}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;border-radius:99px;transition:width .4s ease,background .4s}
+.flags{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.flags li{border-left:4px solid var(--amb);padding:4px 0 4px 12px}.flags li.hi{border-color:var(--red)}
+.flags b{display:block}.flags q{font-style:italic;color:var(--mute);font-size:14px}.flags p{margin:2px 0 0;font-size:15px}
+.next{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.next h3{font-size:17px;margin-bottom:6px}.next ul{margin:0;padding-left:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toast{font-size:14px;color:var(--grn);font-weight:600}
+</style>
+<main>
+<section class="band" id="v-check" role="tabpanel" aria-labelledby="t-check">
+  <div class="wrap grid">
+    <div>
+      <label class="lab" for="msg">Message, email or text you received</label>
+      <textarea id="msg" spellcheck="false" placeholder="Paste the message here…"></textarea>
+      <div class="samples"><span>Try an example:</span>
+        <button data-s="0">Parcel text</button><button data-s="1">Job offer</button><button data-s="2">Boss gift cards</button><button data-s="3">Real bank alert</button>
+      </div>
+      <div class="lab">Message X-ray</div>
+      <div class="xray" id="xray" aria-live="polite"></div>
+      <p class="note">Examples are made up for practice. Everything runs on your device: nothing you paste is sent anywhere.</p>
+    </div>
+    <aside class="score" aria-live="polite">
+      <div class="big"><b id="num">0</b><span>/ 100 risk</span></div>
+      <div class="verdict" id="verdict">Paste something to check</div>
+      <div class="meter"><i id="bar" style="width:0"></i></div>
+      <ul class="flags" id="flags"></ul>
+      <div class="next"><h3>What to do</h3><ul id="todo"></ul></div>
+      <div class="row"><button class="primary" id="copy">Copy a summary for family</button><span class="toast" id="toast"></span></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+.game{max-width:760px;margin:0 auto}
+.ghead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.ghead h2{font-size:clamp(26px,3.5vw,36px)}
+.pill{background:var(--card);border-radius:99px;padding:6px 14px;font-weight:600;font-variant-numeric:tabular-nums}
+.phone{background:var(--card);border-radius:22px;padding:22px}
+.from{font-size:14px;color:var(--mute);margin-bottom:8px}
+.bubble{background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:16px 18px;font-size:18px;line-height:1.65;overflow-wrap:anywhere}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.choose button{min-height:56px;font-size:18px}
+.choose .s{border-color:var(--red);color:var(--red)}.choose .l{border-color:var(--grn);color:var(--grn)}
+.reveal{margin-top:16px;border-radius:16px;padding:18px;border:1.5px solid var(--line)}
+.reveal h3{font-size:22px;margin-bottom:6px}.reveal .ok{color:var(--grn)}.reveal .no{color:var(--red)}
+.reveal ul{margin:8px 0 0;padding-left:20px}
+.dots{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.g{background:var(--grn)}.dots i.r{background:var(--red)}.dots i.c{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+<section class="band" id="v-train" role="tabpanel" aria-labelledby="t-train" hidden>
+  <div class="game">
+    <div class="ghead"><h2>Scam or legit?</h2><span class="pill" id="gscore">Score 0 / 0</span></div>
+    <div id="gbox"></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <p class="note">Practice messages are made up. Brand names appear only to show how scammers imitate real companies.</p>
+  </div>
+</section>
+
+<style>
+.about{max-width:900px;margin:0 auto}.about h2{font-size:clamp(28px,4vw,40px);margin-bottom:12px}
+.about h3{font-size:20px;margin:26px 0 6px}.about p,.about li{max-width:68ch}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.cats div{background:var(--card);border-radius:12px;padding:14px}.cats b{display:block}.cats span{font-size:14px;color:var(--mute)}
+</style>
+<section class="band" id="v-about" role="tabpanel" aria-labelledby="t-about" hidden>
+  <div class="about">
+    <h2>Explainable scam detection that never sees your data</h2>
+    <p>Most scam filters are black boxes that say "blocked" or nothing at all. ScamSense shows its reasoning: every red flag is highlighted in the message itself, named, and explained in plain language, so people learn to spot the next scam on their own.</p>
+    <h3>What it looks for</h3>
+    <div class="cats" id="cats"></div>
+    <h3>How the score works</h3>
+    <p>Each red flag carries a weight based on how strongly it predicts fraud. Some combinations add a bonus because scams stack tactics: a brand name plus a fake link, or urgency plus a request for a code. Reassuring phrases that real companies use ("we will never ask for your password") cancel the credential flag. The total is capped at 100.</p>
+    <h3>Links get a closer look</h3>
+    <p>Every link is taken apart: look-alike brand domains (netf1ix, usps-redelivery), raw IP addresses, URL shorteners, risky domain endings, hidden "@" tricks, and international look-alike characters.</p>
+    <h3>Privacy and limits</h3>
+    <ul><li>All analysis happens in your browser. No server, no account, no tracking.</li><li>It is a rule-based helper, not a guarantee. New scams can slip through, and some real messages may score high.</li><li>When in doubt, contact the company through its official app or the number on your card, never through the message.</li></ul>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const RULES=[
+ {id:'cred',name:'Asks for private info',w:24,sev:'hi',re:/\b(password|passcode|pin number|login details|verify your (?:account|identity)|confirm your (?:account|details|identity|information)|social security|ssn|bank details|card (?:number|details)|cvv|one[- ]time (?:code|password)|otp|verification code|security code|send me the codes?)\b/gi,why:'Real companies do not ask you to send passwords, codes or card details by message.'},
+ {id:'pay',name:'Unusual way to pay',w:22,sev:'hi',re:/\b(gift ?cards?|itunes card|google play card|wire transfer|western union|moneygram|bitcoin|crypto(?:currency)?|usdt|zelle|cash ?app|processing fee|redelivery fee|small fee|pay (?:a|the) fee)\b/gi,why:'Gift cards, crypto and wire transfers are almost impossible to get back, which is why scammers love them.'},
+ {id:'urg',name:'Pressure to act fast',w:18,sev:'md',re:/\b(urgent(?:ly)?|immediately|right away|act now|within \d+ hours|today only|final (?:notice|warning)|last chance|expires? (?:today|soon)|asap|limited time)\b/gi,why:'Urgency stops you from thinking. Legitimate deadlines rarely hinge on minutes or hours.'},
+ {id:'thr',name:'Threat or scare tactic',w:16,sev:'md',re:/\b(suspended|suspend|locked|deactivated?|legal action|arrest|warrant|penalt(?:y|ies)|lawsuit|terminated|on hold|avoid return)\b/gi,why:'Threats of arrest, account closure or lost parcels are designed to make you panic.'},
+ {id:'prize',name:'Too good to be true',w:16,sev:'md',re:/\b(congratulations|you(?:'ve| have) (?:won|been selected)|winner|prize|lottery|free (?:gift|iphone|money)|claim (?:your|now)|cash bonus|guaranteed)\b/gi,why:'Unexpected prizes and rewards are the oldest bait there is.'},
+ {id:'job',name:'Easy-money job bait',w:26,sev:'md',re:/\b(work from home|earn \$?\d[\d,]* ?(?:\/|per|a) ?(?:day|week|hour)|no experience (?:needed|required)|easy money|part[- ]time job offer|like videos)\b/gi,why:'High pay for simple online tasks is a common setup for "task" and money-mule scams.'},
+ {id:'sec',name:'Asks for secrecy',w:14,sev:'hi',re:/\b(don'?t tell (?:anyone|anybody)|keep (?:this|it) (?:secret|private|quiet|between us)|between us for now|do not discuss)\b/gi,why:'Scammers isolate you so no one can warn you. A real boss or bank never needs secrecy.'},
+ {id:'move',name:'Moves you to another app',w:10,sev:'md',re:/\b(telegram|whatsapp me|signal me|message me on|text me on|reply (?:yes|y)\b)/gi,why:'Moving the chat to Telegram or WhatsApp takes you away from platform safety tools.'},
+ {id:'gen',name:'Generic greeting',w:8,sev:'md',re:/\b(dear (?:customer|user|sir\/madam|account holder|valued (?:customer|member))|hello user)\b/gi,why:'Real services usually know your name. Mass scams do not.'},
+ {id:'brand',name:'Mentions a big brand',w:6,sev:'md',re:/\b(paypal|amazon|apple|netflix|usps|fedex|ups|dhl|irs|chase|wells fargo|bank of america|microsoft|google|instagram|your bank|your manager)\b/gi,why:'Not bad by itself, but scammers borrow trusted names. Check that links really belong to that company.'}
+];
+const LINKFLAGS={look:['Look-alike website',28,'hi','The link imitates a real brand but leads to a different domain.'],ip:['Link to a raw IP address',22,'hi','Real companies use named websites, not number addresses.'],puny:['Disguised characters in link',20,'hi','International look-alike letters can make a fake domain look real.'],at:['Hidden "@" trick in link',18,'hi','Everything before "@" in a link is ignored, so the real destination is hidden.'],short:['Shortened link',14,'md','Short links hide where they really go.'],tld:['Risky domain ending',14,'md','Endings like .top, .xyz or .click are cheap and heavily used for scams.'],http:['Not a secure link',6,'md','The link has no https, so anything you type can be read in transit.']};
+const OFFICIAL={paypal:'paypal.com',amazon:'amazon.com',apple:'apple.com',netflix:'netflix.com',usps:'usps.com',fedex:'fedex.com',ups:'ups.com',dhl:'dhl.com',irs:'irs.gov',chase:'chase.com',wellsfargo:'wellsfargo.com',bankofamerica:'bankofamerica.com',microsoft:'microsoft.com',google:'google.com',instagram:'instagram.com',whatsapp:'whatsapp.com'};
+const SHORT=/^(bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|cutt\.ly|rb\.gy|ow\.ly|shorturl\.at|tiny\.cc|t\.ly)$/;
+const RISKY=/\.(xyz|top|click|info|shop|live|online|site|support|icu|buzz|cfd|sbs|rest|loan|win)$/;
+const REASSURE=/(will never ask|never ask you for|don'?t share (?:this|the) code|do not share (?:this|the) code)/i;
+const URLRE=/\b(?:https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|net|org|gov|info|xyz|top|click|ly|co|io|biz|support|online|site|live|shop|icu|buzz|cfd|sbs|rest|me|gl|gd|cc|at|win|loan)(?:\/[^\s<>"']*)?)/gi;
+
+function linkIssues(url){
+  const out=[];let u=url.toLowerCase();
+  if(u.startsWith('http://'))out.push('http');
+  u=u.replace(/^https?:\/\//,'');
+  let auth=u.split(/[\/?#]/)[0];
+  if(auth.includes('@')){out.push('at');auth=auth.split('@').pop()}
+  const host=auth.replace(/:\d+$/,'').replace(/^www\./,'');
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host))out.push('ip');
+  if(host.includes('xn--'))out.push('puny');
+  if(SHORT.test(host))out.push('short');
+  if(RISKY.test(host))out.push('tld');
+  const norm=host.replace(/0/g,'o').replace(/1/g,'l').replace(/3/g,'e').replace(/5/g,'s').replace(/rn/g,'m');
+  const reg=host.split('.').slice(-2).join('.');
+  for(const b in OFFICIAL){if(new RegExp('(^|[.-])'+b+'([.-]|$)').test(norm)&&reg!==OFFICIAL[b]){out.push('look');break}}
+  return out;
+}
+
+function analyze(text){
+  const ranges=[],flags=[];const reassured=REASSURE.test(text);
+  for(const r of RULES){
+    if(r.id==='cred'&&reassured)continue;
+    const hits=[];r.re.lastIndex=0;let m;
+    while((m=r.re.exec(text))){ranges.push({s:m.index,e:m.index+m[0].length,sev:r.sev,name:r.name});hits.push(m[0])}
+    if(hits.length)flags.push({id:r.id,name:r.name,w:r.w,sev:r.sev,why:r.why,hits});
+  }
+  const seen={};URLRE.lastIndex=0;let m;
+  while((m=URLRE.exec(text))){
+    const url=m[0].replace(/[.,!?)]+$/,'');
+    const iss=linkIssues(url);if(!iss.length)continue;
+    const worst=iss.some(k=>LINKFLAGS[k][2]==='hi')?'hi':'md';
+    ranges.push({s:m.index,e:m.index+url.length,sev:worst,name:iss.map(k=>LINKFLAGS[k][0]).join(', ')});
+    for(const k of iss){if(seen[k]){seen[k].hits.push(url);continue}const L=LINKFLAGS[k];seen[k]={id:k,name:L[0],w:L[1],sev:L[2],why:L[3],hits:[url]};flags.push(seen[k])}
+  }
+  let score=flags.reduce((a,f)=>a+f.w,0);const has=id=>flags.some(f=>f.id===id);
+  const linkBad=['look','ip','puny','at','short','tld'].some(has);
+  if(has('brand')&&linkBad)score+=12;
+  if(has('cred')&&(has('urg')||has('thr')))score+=10;
+  if(has('pay')&&has('sec'))score+=10;
+  if(has('job')&&has('move'))score+=14;
+  score=Math.min(100,score);
+  flags.sort((a,b)=>b.w-a.w);
+  return{score,flags,ranges,reassured};
+}
+
+function markup(text,ranges){
+  ranges=ranges.slice().sort((a,b)=>a.s-b.s||b.e-a.e);
+  let out='',pos=0;
+  for(const r of ranges){if(r.s<pos)continue;out+=esc(text.slice(pos,r.s))+`<mark class="${r.sev}" title="${esc(r.name)}">${esc(text.slice(r.s,r.e))}</mark>`;pos=r.e}
+  return out+esc(text.slice(pos));
+}
+function level(s){return s>=50?{t:'Likely a scam',c:'var(--red)',k:2}:s>=20?{t:'Be careful',c:'var(--amb)',k:1}:{t:'Low risk',c:'var(--grn)',k:0}}
+const TODO=[
+ ['No common red flags found. Still, only open links you expected.','If it claims to be a company, check in its official app instead.'],
+ ['Do not click links or reply yet.','Contact the sender a different way: the official app, website or a number you already trust.','Ask someone you trust to take a second look.'],
+ ['Do not click, reply, pay or share any code.','Block the sender and report it (forward texts to 7726 in the US and UK).','If you already paid or shared details, call your bank right away and change your passwords.']
+];
+
+const SAMPLES=[
+ "USPS: Your package is on hold due to an incomplete address. Update your details within 24 hours to avoid return: https://usps-redelivery.top/track?id=88213",
+ "Hi! I'm Emma from a recruiting team. Part-time job offer: like videos online and earn $300 per day, no experience needed. Message me on Telegram @hr_emma88 to start today!",
+ "Hi, it's your manager. I'm stuck in a meeting and need a favour urgently. Buy 4 Apple gift cards of $100 each and send me the codes. Keep this between us for now.",
+ "Chase: A purchase of $42.18 at TARGET was made on your card ending 4417. If this wasn't you, call the number on the back of your card. We will never ask for your password by text."
+];
+let last=null;
+function run(){
+  const text=$('#msg').value;const r=analyze(text);last={text,r};
+  $('#xray').innerHTML=text.trim()?markup(text,r.ranges):'<span class="empty">Highlighted red flags will appear here.</span>';
+  const L=level(r.score);
+  $('#num').textContent=r.score;$('#num').style.color=text.trim()?L.c:'';
+  $('#verdict').textContent=text.trim()?L.t:'Paste something to check';
+  $('#bar').style.width=r.score+'%';$('#bar').style.background=L.c;
+  $('#flags').innerHTML=r.flags.filter(f=>f.id!=='brand'||r.flags.length>1).map(f=>`<li class="${f.sev}"><b>${esc(f.name)}</b><q>${esc([...new Set(f.hits)].slice(0,3).join(', '))}</q><p>${esc(f.why)}</p></li>`).join('')+(r.reassured?'<li style="border-color:var(--grn)"><b>Includes a safety reminder</b><p>Phrases like "we will never ask for your password" are typical of real companies.</p></li>':'');
+  $('#todo').innerHTML=text.trim()?TODO[L.k].map(t=>`<li>${esc(t)}</li>`).join(''):'<li>Paste a message or pick an example.</li>';
+}
+let tmr;$('#msg').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(run,150)});
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{$('#msg').value=SAMPLES[+b.dataset.s];run()}));
+$('#copy').addEventListener('click',async()=>{
+  if(!last||!last.text.trim())return;const L=level(last.r.score);
+  const s=`ScamSense check: ${L.t} (${last.r.score}/100)\n\nRed flags:\n${last.r.flags.map(f=>'- '+f.name).join('\n')||'- none found'}\n\nWhat to do:\n${TODO[L.k].map(t=>'- '+t).join('\n')}`;
+  try{await navigator.clipboard.writeText(s);$('#toast').textContent='Copied'}catch(e){$('#toast').textContent='Copy blocked here; select the text manually'}
+  setTimeout(()=>$('#toast').textContent='',2500);
+});
+$('#msg').value=SAMPLES[0];run();
+
+/* ---------- Train game ---------- */
+const ROUNDS=[
+ {from:'Text from +1 (854) 220-1937',t:SAMPLES[0],scam:true},
+ {from:'Text from Chase (short code 24273)',t:SAMPLES[3],scam:false},
+ {from:'Text from unknown number',t:SAMPLES[1],scam:true},
+ {from:'Text from Sam',t:"hey it's Sam, running 10 min late. grab us a table near the window?",scam:false},
+ {from:'Email from "Netflix Support" <billing@netf1ix-billing.com>',t:"Dear customer, your membership has been suspended due to a payment failure. Confirm your details at http://netf1ix-billing.com/login to restore access.",scam:true},
+ {from:'Text from Google (short code 22000)',t:"G-482913 is your Google verification code. Don't share this code with anyone.",scam:false},
+ {from:'Text from "Your manager"',t:SAMPLES[2],scam:true},
+ {from:'Email from "IRS Tax Office" <notice@irs-gov-pay.xyz>',t:"IRS FINAL NOTICE: You owe back taxes. Failure to pay today will result in a warrant for your arrest. Pay via Bitcoin or gift cards at irs-gov-pay.xyz",scam:true}
+];
+let gi=0,right=0,res=[];
+function dots(){$('#dots').innerHTML=ROUNDS.map((_,i)=>`<i class="${res[i]===true?'g':res[i]===false?'r':''} ${i===gi?'c':''}"></i>`).join('');$('#gscore').textContent=`Score ${right} / ${res.length}`}
+function round(){
+  if(gi>=ROUNDS.length){
+    const p=Math.round(right/ROUNDS.length*100);
+    $('#gbox').innerHTML=`<div class="phone"><h3 style="font-size:28px">${right} of ${ROUNDS.length} right</h3><p>${p>=85?'Sharp eye. Share this with someone who gets a lot of scam texts.':p>=60?'Good instincts. Look closer at links and payment requests.':'Scams are designed to fool people. Replay to practise the patterns.'}</p><div class="row"><button class="primary" id="again">Play again</button></div></div>`;
+    $('#again').addEventListener('click',()=>{gi=0;right=0;res=[];round()});dots();return;
+  }
+  const R=ROUNDS[gi];
+  $('#gbox').innerHTML=`<div class="phone"><div class="from">${esc(R.from)}</div><div class="bubble" id="bub">${esc(R.t)}</div><div class="choose"><button class="s" data-a="1">Scam</button><button class="l" data-a="0">Legit</button></div><div id="rev"></div></div>`;
+  document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>answer(b.dataset.a==='1')));
+  dots();
+}
+function answer(sc){
+  const R=ROUNDS[gi],ok=sc===R.scam,a=analyze(R.from+'\n'+R.t),b=analyze(R.t);
+  if(ok)right++;res[gi]=ok;
+  $('#bub').innerHTML=markup(R.t,b.ranges);
+  document.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);
+  const fl=a.flags.filter(f=>f.id!=='brand');
+  $('#rev').innerHTML=`<div class="reveal"><h3 class="${ok?'ok':'no'}">${ok?'Correct':'Not quite'}: this one is ${R.scam?'a scam':'legit'}.</h3>${fl.length?`<ul>${fl.map(f=>`<li><b>${esc(f.name)}.</b> ${esc(f.why)}</li>`).join('')}</ul>`:'<p>No red flags: it comes from a known contact or official short code, asks for nothing, and has no links.</p>'}${!R.scam&&a.reassured?'<p>It even includes a safety reminder, typical of real companies.</p>':''}<div class="row"><button class="primary" id="nx">${gi+1<ROUNDS.length?'Next message':'See results'}</button></div></div>`;
+  $('#nx').addEventListener('click',()=>{gi++;round()});$('#nx').focus();dots();
+}
+round();
+
+/* ---------- About + tabs ---------- */
+$('#cats').innerHTML=RULES.map(r=>`<div><b>${esc(r.name)}</b><span>${esc(r.why)}</span></div>`).join('')+Object.values(LINKFLAGS).map(l=>`<div><b>${esc(l[0])}</b><span>${esc(l[3])}</span></div>`).join('');
+const VIEWS=['check','train','about'];
+function show(v){if(!VIEWS.includes(v))v='check';for(const x of VIEWS){$('#v-'+x).hidden=x!==v;$('#t-'+x).setAttribute('aria-selected',x===v)}}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;try{location.hash=v==='check'?'':v}catch(e){}show(v)}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
